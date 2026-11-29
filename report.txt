@@ -1,0 +1,10 @@
+Name:
+UCLA ID:
+
+Completion status / known limitations:
+
+Big-O summary (best / average / worst, assumptions; sorting stability):
+
+Two-child BST deletion (successor):
+
+One design choice or guardrail:
