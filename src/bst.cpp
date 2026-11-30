@@ -24,21 +24,64 @@ void BST::insert(const ItemHandle& v) {
 
 // TODO: Implement contains
 bool BST::containsNode(Node* n, const ItemHandle& v) {
-    (void)n; (void)v;
-    return false; // STUB
+	// Base Case 1: empty tree or reach end without finding target value
+    if (n == nullptr) {
+        return false;
+    }
+    // Base Case 2: current value matches target value
+	else if (n->val == v) {
+		return true;
+	}
+    // Recursive Call
+	// traverse left subtree if target value is less than current value
+    else if (v < n->val) {
+        return containsNode(n->left, v);
+    }
+	// traverse right subtree if target value is greater than current value
+    else {
+        return containsNode(n->right, v);
+    }
+
 }
 bool BST::contains(const ItemHandle& v) const { return containsNode(root_, v); }
 
 // TODO: Implement inorder traversal
 void BST::inorderWalk(Node* n, std::vector<ItemHandle>& out) {
-    (void)n; (void)out;
+    // Base Case
+    if (n == nullptr) {
+		return;
+    }
+
+    // Recursive Call
+	// traverse left subtree
+	inorderWalk(n->left, out);
+
+    // visit current node
+	out.push_back(n->val);
+
+	// traverse right subtree
+	inorderWalk(n->right, out);
 }
 void BST::inorder(std::vector<ItemHandle>& out) const { out.clear(); inorderWalk(root_, out); }
 
 // TODO: Implement validity check (strict BST)
 bool BST::isValid(Node* n, const ItemHandle* lo, const ItemHandle* hi) {
-    (void)n; (void)lo; (void)hi;
-    return true; // STUB (kept true so tests progress past basic check)
+	// Base Case 1: empty tree is valid
+	if (n == nullptr) {
+		return true;
+	}
+
+	// Base Case 2: current node value within bounds (lo, hi)
+	if (((lo != nullptr) && ((n->val < *lo) || (n->val == *lo))) ||
+        ((hi != nullptr) && ((*hi < n->val) || (n->val == *hi)))) {
+		return false;
+	}
+
+	// Recursive Call
+	// left subtree values less that current node value
+    // right subtree values greater than current node value
+    return isValid(n->left, lo, &n->val) && isValid(n->right, &n->val, hi); // pass n->val as ptr
+    
 }
 bool BST::isValidBST() const { return isValid(root_, nullptr, nullptr); }
 
