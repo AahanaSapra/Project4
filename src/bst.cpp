@@ -12,8 +12,29 @@ void BST::clear(Node* n) {
 
 // TODO: Implement insert (ignore duplicate)
 BST::Node* BST::insertNode(Node* n, const ItemHandle& v, bool& added) {
-    (void)n; (void)v; added = false;
-    return n; // STUB
+	// Base Case 1: empty position, create new node
+    if (n == nullptr) {
+        added = true;
+		return new Node(v);
+    }
+
+	// Base Case 2: current value matches target value, ignore duplicate
+    if (v == n->val) {
+        added = false;
+        return n;
+    }
+
+	// Recursive Call
+	// insert into left subtree if target value is less than current value
+    if (v < n->val) {
+        n->left = insertNode(n->left, v, added);
+    }
+	// insert into right subtree if target value is greater than current value
+    else {
+		n->right = insertNode(n->right, v, added);
+    }
+
+	return n; // stitch tree back together as recursion unwinds
 }
 
 void BST::insert(const ItemHandle& v) {
@@ -87,15 +108,62 @@ bool BST::isValidBST() const { return isValid(root_, nullptr, nullptr); }
 
 // Helper for two-child delete (successor)
 BST::Node* BST::detachMin(Node* n, Node*& minNode) {
-    // STUB for now
-    minNode = nullptr;
-    return n;
+	// Base Case: reach leftmost node 
+    if (n->left == nullptr) {
+        minNode = n;
+		return n->right; // skip n
+    }
+
+	// Recursive Call
+    // traverse down left subtree
+    n->left = detachMin(n->left, minNode);
+    return n; // stitch tree back together as recursion unwinds
 }
 
 // TODO: Implement erase (leaf / one child / two children via successor)
 BST::Node* BST::eraseNode(Node* n, const ItemHandle& v, bool& erased) {
-    (void)n; (void)v; erased = false;
-    return n; // STUB
+	// Base Case: empty tree or reach end without finding target value
+    if (n == nullptr) {
+        erased = false;
+        return n;
+    }
+
+    // Recursive Call
+	// traverse left subtree if target value is less than current value
+    if (v < n->val) {
+		n->left = eraseNode(n->left, v, erased);
+    }
+	// traverse right subtree if target value is greater than current value
+    else if (n->val < v) {
+        n->right = eraseNode(n->right, v, erased);
+    }
+    // handle deletion when target node found
+    else {
+        // Case 1 + 2: Leaf (No Children) OR One Child
+        if (n->left == nullptr) {
+            Node* temp = n->right;
+            delete n;
+			erased = true;
+            return temp;
+        }
+        if (n->right == nullptr) {
+            Node* temp = n->left;
+            delete n;
+			erased = true;
+            return temp;
+        }
+
+        // Case 3: Two Children
+		Node* successor = nullptr;
+        n->right = detachMin(n->right, successor); // in order successor = minNode of right subtree
+        successor->left = n->left;
+        successor->right = n->right;
+        delete n;
+        erased = true;
+        return successor;
+    }
+    
+    return n;
 }
 
 bool BST::erase(const ItemHandle& v) {
