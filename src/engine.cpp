@@ -23,15 +23,30 @@ void Engine::loadCSV(const std::string& path) {
 }
 
 bool Engine::add(const ItemHandle& item) {
-    // TODO: Reject an existing name; otherwise insert into both structures atomically
-    (void)item;
-    return false; // STUB forces tests to fail until implemented
+	// Check if item name already exists in hash table
+    if (findByName(item.name()) != nullptr) {
+        return false;
+    }
+
+    // Insert into both structures
+    byName_.insert(item.name(), item);
+    ordered_.insert(item);
+    return true;
 }
 
 bool Engine::eraseByName(const std::string& name) {
-    // TODO: Implement: find by name in hash, remove from both structures
-    (void)name;
-    return false; // STUB
+	// Check if item name exists in hash table
+	const ItemHandle* item = findByName(name);
+	if (item == nullptr) {
+		return false;
+	}
+
+	// Copy handle before erasing from hash table
+	ItemHandle item_copy = *item;
+
+	// Erase from both structures
+	byName_.erase(name);
+	return ordered_.erase(item_copy);
 }
 
 const ItemHandle* Engine::findByName(const std::string& name) const {
